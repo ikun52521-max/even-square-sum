@@ -26,16 +26,17 @@ def solve() -> None:
     with open(os.path.join(input_dir, in_name), "rb") as handle:
         data = handle.read()
 
-    total = 0
     # bytes.split() with no argument splits on any run of whitespace and
     # ignores leading/trailing whitespace, so a missing final newline
-    # (or an extra one) makes no difference.
-    for token in data.split():
-        # Parity is decided by the last digit: even digits are
-        # 0, 2, 4, 6, 8 (byte values 48, 50, 52, 54, 56).
-        if token[-1] & 1 == 0:
-            value = int(token)
-            total += value * value
+    # (or an extra one) makes no difference.  Parity is decided by the
+    # last digit byte: even digits 0, 2, 4, 6, 8 have even byte values
+    # (48, 50, 52, 54, 56), so token[-1] & 1 == 0 exactly for evens and
+    # odd tokens never pay for an int() conversion.
+    to_int = int
+    total = sum(
+        value * value
+        for value in (to_int(token) for token in data.split() if token[-1] & 1 == 0)
+    )
 
     os.makedirs(output_dir, exist_ok=True)
     out_path = os.path.join(output_dir, stem + ".out")
